@@ -28,7 +28,40 @@ To formulate a C program to convert a decimal number into its binary equivalent 
 ### Step 8: 
    Stop
 # Program:
-# Output:
+#include <stdio.h>
+
+int main() {
+    int decimal, binary[32], i = 0;
+
+    printf("Enter a positive decimal number: ");
+    scanf("%d", &decimal);
+
+    // Handle 0 as a special case
+    if (decimal == 0) {
+        printf("Binary equivalent: 0\n");
+        return 0;
+    }
+
+    // Divide by 2 and store remainders
+    while (decimal > 0) {
+        binary[i] = decimal % 2;
+        decimal = decimal / 2;
+        i++;
+    }
+
+    // Print the remainders in reverse order
+    printf("Binary equivalent: ");
+    for (int j = i - 1; j >= 0; j--) {
+        printf("%d", binary[j]);
+    }
+    printf("\n");
+
+    return 0;
+}
+# output:
+Enter a positive decimal number: 15
+Binary equivalent: 1111
+
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
@@ -67,7 +100,69 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 9: 
   Stop
 # Program:
+#include <stdio.h>
+
+int main() {
+    int rows, cols;
+    int matrix[10][10];
+    int found = 0;
+
+    // Input matrix dimensions
+    printf("Enter number of rows and columns: ");
+    scanf("%d %d", &rows, &cols);
+
+    // Input matrix elements
+    printf("Enter elements of the matrix:\n");
+    for (int i = 0; i < rows; i++) {
+        for (int j = 0; j < cols; j++) {
+            scanf("%d", &matrix[i][j]);
+        }
+    }
+
+    // Check each row for a saddle point
+    for (int i = 0; i < rows; i++) {
+        // 1. Find the minimum element in the current row
+        int min_row = matrix[i][0];
+        int col_index = 0;
+
+        for (int j = 1; j < cols; j++) {
+            if (matrix[i][j] < min_row) {
+                min_row = matrix[i][j];
+                col_index = j;
+            }
+        }
+
+        // 2. Verify if min_row is the maximum in its column (col_index)
+        int is_saddle = 1;
+        for (int k = 0; k < rows; k++) {
+            if (matrix[k][col_index] > min_row) {
+                is_saddle = 0;
+                break;
+            }
+        }
+
+        // 3. Display the saddle point if verified (using 1-based indexing for output)
+        if (is_saddle) {
+            printf("Saddle point found: %d at position (Row %d, Column %d)\n", 
+                   min_row, i + 1, col_index + 1);
+            found = 1;
+        }
+    }
+
+    if (!found) {
+        printf("No saddle point exists in the given matrix.\n");
+    }
+
+    return 0;
+}
+
 # Output:
+Enter number of rows and columns: 3 3
+Enter elements of the matrix:
+1 2 3
+4 5 6
+7 8 9
+
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
@@ -101,7 +196,38 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 10: 
   Stop
 # Program:
+#include <stdio.h>
+#include <string.h>
+
+int main() {
+    char str[100];
+    int length, i;
+    char temp;
+
+    printf("Enter a string: ");
+    fgets(str, sizeof(str), stdin);
+
+    // Remove the trailing newline character added by fgets
+    str[strcspn(str, "\n")] = '\0';
+
+    length = strlen(str);
+
+    // Swap characters from both ends moving toward the center
+    for (i = 0; i < length / 2; i++) {
+        temp = str[i];
+        str[i] = str[length - 1 - i];
+        str[length - 1 - i] = temp;
+    }
+
+    printf("Reversed string: %s\n", str);
+
+    return 0;
+}
+
 # Output:
+Enter a string: 96
+Reversed string: 69
+
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
@@ -135,7 +261,43 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 8:
   Stop
 # Program:
+#include <stdio.h>
+#include <string.h>
+
+int main() {
+    char str[100];
+    int freq[256] = {0}; // Initialize frequency of all ASCII characters to 0
+
+    printf("Enter a string: ");
+    // Read a line of text safely, including spaces
+    fgets(str, sizeof(str), stdin);
+
+    // Count the frequency of each character
+    for (int i = 0; str[i] != '\0'; i++) {
+        // Ignore the trailing newline character added by fgets
+        if (str[i] != '\n') {
+            freq[(unsigned char)str[i]]++;
+        }
+    }
+
+    // Print the frequencies
+    printf("\nCharacter frequencies:\n");
+    for (int i = 0; i < 256; i++) {
+        if (freq[i] != 0) {
+            printf("'%c' : %d\n", i, freq[i]);
+        }
+    }
+
+    return 0;
+}
+
 # Output:
+Enter a string: 96
+
+Character frequencies:
+'6' : 1
+'9' : 1
+
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
@@ -169,7 +331,53 @@ Thus, the program was implemented and executed successfully, and the required ou
 ### Step 8: 
   Stop
 # Program:
+#include <stdio.h>
+#include <string.h>
+
+int main() {
+    char str[200];
+    char words[50][50];
+    int count = 0;
+
+    printf("Enter a string: ");
+    fgets(str, sizeof(str), stdin);
+
+    // Remove trailing newline character from fgets
+    str[strcspn(str, "\n")] = '\0';
+
+    // Split the string into words using space as a delimiter
+    char *token = strtok(str, " ");
+    while (token != NULL) {
+        strcpy(words[count++], token);
+        token = strtok(NULL, " ");
+    }
+
+    printf("String after removing duplicate words:\n");
+
+    // Check each word against previous words
+    for (int i = 0; i < count; i++) {
+        int isDupliicate = 0;
+        for (int j = 0; j < i; j++) {
+            if (strcmp(words[i], words[j]) == 0) {
+                isDuplicate = 1;
+                break;
+            }
+        }
+        // Print only if it is the first occurrence
+        if (!isDuplicate) {
+            printf("%s ", words[i]);
+        }
+    }
+    printf("\n");
+
+    return 0;
+}
+
 # Output:
+Enter a string: C programming is fun and C is powerful
+String after removing duplicate words:
+C programming is fun and powerful
+
 # Result: 
 Thus, the program was implemented and executed successfully, and the required output was obtained.
 
